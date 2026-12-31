@@ -80,6 +80,18 @@ const { chromium } = require('playwright');
     await page.waitForTimeout(350);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert(requests.every(request => !request.url.includes('fuyao') && !Object.hasOwn(request.headers, 'x-api-key')));
+    // A local viewer may deny History writes. Even a retired bookmark must
+    // still open a usable default view from the bundled snapshot.
+    const restricted = await context.newPage();
+    restricted.on('pageerror', error => errors.push(error.message));
+    await restricted.route(/^https?:/, route => route.abort());
+    await restricted.addInitScript(() => {
+      history.replaceState = () => { throw new DOMException('blocked', 'SecurityError'); };
+    });
+    await restricted.goto(page.url().split('#')[0] + '#/retired');
+    await restricted.locator('.pick-head').first().waitFor({ timeout: 8000 });
+    await restricted.close();
+    console.log('PASS retired bookmark with restricted local history');
     assert.deepEqual(errors, []);
     console.log('PASS ST default/toggle, source panel, desktop/mobile layout, legacy channel and runtime errors');
   } finally {

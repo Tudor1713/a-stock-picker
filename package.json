@@ -1,6 +1,6 @@
 {
   "name": "a-stock-picker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "单文件 A 股选股工具：多池交集、新高、缠论、9·23基准比较",
   "license": "MIT",
   "private": true,

@@ -3252,7 +3252,7 @@ const App = {
   },
   route() {
     let id = (location.hash || "#/").replace(/^#\/?/, "").split("?")[0];
-    if (id !== "pick" && !isPickKid(id)) { id = "pick"; history.replaceState(null, "", "#/pick"); }
+    if (id !== "pick" && !isPickKid(id)) { id = "pick"; try { history.replaceState(null, "", "#/pick"); } catch (e) { quiet(e, "App.route fallback"); } }
     /* 拥挤度 10-10 并进了热度雷达页底部：老书签 / 老链接 #/crowding 落到那里 */
     if (id === "crowding") { id = "heat"; try { history.replaceState(null, "", "#/heat"); } catch (e) { quiet(e, "App.route"); } }
     /* 选股是个入口：落到上次停的那个子页（百日新高 / 缠论 / 9·23 基准下方） */
